@@ -1,5 +1,5 @@
 // تحديث تلقائي صامت وإجباري للتطبيق المثبت
-const CACHE = 'cpp-exam-v17'; // تم تغيير الرقم لإجبار التطبيق على مسح الكاش القديم
+const CACHE = 'cpp-exam-v7'; // تم تغيير الرقم لإجبار التطبيق على مسح الكاش القديم
 const SHELL = ['./', 'index.html', 'style.css', 'app.js', 'manifest.json', 'icon.svg', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', (e) => {
