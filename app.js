@@ -34,6 +34,7 @@ const $ = (id) => document.getElementById(id);
 
 const cache = {
   subjects: null,
+  subjectsKey: null,
   topics: new Map()
 };
 
@@ -63,6 +64,7 @@ function toast(msg) {
 
 let session = null, selectedTopic = 'all', timerInterval = null, reviewFilter = 'all';
 let isStarting = false, isSubmitting = false;
+let subjectsReqId = 0;
 
 function showScreen(id) { document.querySelectorAll('.screen').forEach((el) => { el.hidden = el.id !== id; }); window.scrollTo(0, 0); }
 
@@ -87,27 +89,60 @@ async function loadSubjects() {
   const select = $('subject-select');
   if (!select) return;
 
-  if (cache.subjects) {
+  const semEl = $('semester-select');
+  const deptEl = $('department');
+  const semester = semEl ? semEl.value : '3';
+  const department = deptEl ? deptEl.value : 'cs';
+  const cacheKey = `${semester}_${department}`;
+
+  if (cache.subjects && cache.subjectsKey === cacheKey) {
     renderSubjects(cache.subjects);
     return;
   }
 
+  const reqId = ++subjectsReqId;
+  select.disabled = true;
   select.innerHTML = '<option value="">جارٍ تحميل المواد...</option>';
 
-  const { data, error } = await supabaseClient.from('subjects').select('id, name');
+  const { data, error } = await supabaseClient
+    .from('department_subjects')
+    .select('subject_id, subjects!inner(id, name)')
+    .eq('semester', Number(semester))
+    .or(`department.eq.all,department.eq.${department}`);
+
+  if (reqId !== subjectsReqId) return;
+  select.disabled = false;
+
   if (error) {
     console.error('Error loading subjects:', error);
     select.innerHTML = '<option value="">خطأ في تحميل المواد</option>';
     return;
   }
 
-  cache.subjects = data || [];
-  renderSubjects(cache.subjects);
+  const map = new Map();
+  (data || []).forEach((row) => {
+    if (row.subjects && !map.has(row.subjects.id)) {
+      map.set(row.subjects.id, row.subjects);
+    }
+  });
+  const subjects = Array.from(map.values());
+
+  cache.subjectsKey = cacheKey;
+  cache.subjects = subjects;
+  renderSubjects(subjects);
 }
 
 function renderSubjects(subjects) {
   const select = $('subject-select');
   if (!select) return;
+  const chips = $('topic-chips');
+
+  if (!subjects || subjects.length === 0) {
+    select.innerHTML = '<option value="">لا توجد مواد لهذا الفصل حالياً</option>';
+    if (chips) chips.innerHTML = '<span style="color:var(--muted); font-size:0.9rem;">يرجى اختيار المادة أولاً لتظهر المواضيع</span>';
+    return;
+  }
+
   select.innerHTML = '<option value="">-- اختر المادة --</option>' +
     subjects.map(sub => `<option value="${sub.id}">${esc(sub.name)}</option>`).join('');
   select.onchange = (e) => loadTopicsForSubject(e.target.value);
@@ -490,6 +525,22 @@ function bindEvents() {
   $('start-exam').addEventListener('click', () => startSession('exam', 'all'));
   $('start-practice').addEventListener('click', () => startSession('practice', selectedTopic));
   $('topic-chips').addEventListener('click', (e) => { const chip = e.target.closest('[data-topic]'); if (!chip) return; selectedTopic = chip.dataset.topic; document.querySelectorAll('#topic-chips .chip').forEach((c) => c.setAttribute('aria-pressed', String(c === chip))); });
+
+  const handleSemesterOrDeptChange = () => {
+    selectedTopic = 'all';
+    const chips = $('topic-chips');
+    if (chips) chips.innerHTML = '<span style="color:var(--muted); font-size:0.9rem;">يرجى اختيار المادة أولاً لتظهر المواضيع</span>';
+    const subjErr = $('subject-error');
+    if (subjErr) subjErr.hidden = true;
+    loadSubjects();
+  };
+
+  const semesterSel = $('semester-select');
+  if (semesterSel) semesterSel.addEventListener('change', handleSemesterOrDeptChange);
+
+  const deptSel = $('department');
+  if (deptSel) deptSel.addEventListener('change', handleSemesterOrDeptChange);
+
   $('resume-btn').addEventListener('click', () => {
     const s = store.get(KEYS.session);
     if (!s || s.submitted || s.version !== CONFIG.SESSION_VERSION) return;
