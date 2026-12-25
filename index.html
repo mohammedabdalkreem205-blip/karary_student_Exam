@@ -67,41 +67,60 @@
           <p>اختبر .. تعلم .. وحقق مستقبلك<br>منصة الباش مهندس محمد عبدالكريم محمد الإمام</p>
         </div>
         
-        <!-- بطاقة بدء الامتحان -->
-        <div class="start-card">
-          <h3>🎓 ابدأ الامتحان الآن</h3>
-          <div class="field">
-            <label>المادة الدراسية</label>
-            <select id="subject-select">
-              <option value="">جارٍ تحميل المواد...</option>
-            </select>
-            <div class="error" id="subject-error" hidden style="color:var(--danger); font-size:0.85rem; margin-top:4px;">اختر مادة أولاً.</div>
-          </div>
-          <div class="field">
-            <label>الاسم الثلاثي</label>
-            <input type="text" id="student-name" placeholder="اكتب اسمك الثلاثي" maxlength="60">
-            <div class="error" id="name-error" hidden style="color:var(--danger); font-size:0.85rem; margin-top:4px;">اكتب اسمك أولاً.</div>
-          </div>
-          <div class="field">
-            <label>الرقم الجامعي</label>
-            <input type="text" id="university-id" placeholder="أدخل رقمك الجامعي" maxlength="15">
-            <div class="error" id="id-error" hidden style="color:var(--danger); font-size:0.85rem; margin-top:4px;">أدخل رقماً صحيحاً.</div>
-          </div>
-          <div class="field">
-            <label>القسم</label>
-            <select id="department">
-              <option value="cs">علوم حاسوب</option>
-              <option value="it">تقنية معلومات</option>
-              <option value="networks">شبكات</option>
-              <option value="se">هندسة برمجيات</option>
-              <option value="is">نظم معلومات</option>
-              <option value="security">أمن معلومات</option>
-            </select>
-          </div>
-          <button class="btn btn-primary" id="start-exam">▶ بدء الامتحان الشامل</button>
-        </div>
-      </div>
+<!-- بطاقة بدء الامتحان -->
+<div class="start-card">
+  <h3>🎓 ابدأ الامتحان الآن</h3>
 
+  <div class="field">
+    <label for="semester-select">الفصل الدراسي</label>
+    <select id="semester-select">
+      <option value="1">السمستر الأول</option>
+      <option value="2">السمستر الثاني</option>
+      <option value="3" selected>السمستر الثالث</option>
+      <option value="4">السمستر الرابع</option>
+      <option value="5">السمستر الخامس</option>
+      <option value="6">السمستر السادس</option>
+      <option value="7">السمستر السابع</option>
+      <option value="8">السمستر الثامن</option>
+    </select>
+  </div>
+
+  <div class="field">
+    <label for="department">القسم</label>
+    <select id="department">
+      <option value="cs">علوم حاسوب</option>
+      <option value="it">تقنية معلومات</option>
+      <option value="networks">شبكات</option>
+      <option value="se">هندسة برمجيات</option>
+      <option value="is">نظم معلومات</option>
+      <option value="security">أمن معلومات</option>
+    </select>
+  </div>
+
+  <div class="field">
+    <label for="subject-select">المادة الدراسية</label>
+    <select id="subject-select">
+      <option value="">جارٍ تحميل المواد...</option>
+    </select>
+    <div class="error" id="subject-error" hidden style="color:var(--danger); font-size:0.85rem; margin-top:4px;">اختر مادة أولاً.</div>
+  </div>
+
+  <div class="field">
+    <label for="student-name">الاسم الثلاثي</label>
+    <input type="text" id="student-name" placeholder="اكتب اسمك الثلاثي" maxlength="60">
+    <div class="error" id="name-error" hidden style="color:var(--danger); font-size:0.85rem; margin-top:4px;">اكتب اسمك أولاً.</div>
+  </div>
+
+  <div class="field">
+    <label for="university-id">الرقم الجامعي</label>
+    <input type="text" id="university-id" placeholder="أدخل رقمك الجامعي" maxlength="15">
+    <div class="error" id="id-error" hidden style="color:var(--danger); font-size:0.85rem; margin-top:4px;">أدخل رقماً صحيحاً.</div>
+  </div>
+
+    <button class="btn btn-primary" id="start-exam">▶ بدء الامتحان الشامل</button>
+  </div>
+</div>
+      
       <!-- كروت الأقسام -->
       <div class="action-cards">
         <div class="action-card dark">
