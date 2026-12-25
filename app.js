@@ -91,10 +91,20 @@ async function loadSubjects() {
 
   const semEl = $('semester-select');
   const deptEl = $('department');
-  const semester = semEl ? semEl.value : '3';
+  const semester = semEl ? semEl.value : '';
   const department = deptEl ? deptEl.value : 'cs';
-  const cacheKey = `${semester}_${department}`;
 
+  if (!semester) {
+    cache.subjects = null;
+    cache.subjectsKey = null;
+    select.disabled = false;
+    select.innerHTML = '<option value="">اختر السمستر أولاً</option>';
+    const chips = $('topic-chips');
+    if (chips) chips.innerHTML = '<span style="color:var(--muted); font-size:0.9rem;">يرجى اختيار السمستر والمادة أولاً لتظهر المواضيع</span>';
+    return;
+  }
+
+  const cacheKey = `${semester}_${department}`;
   if (cache.subjects && cache.subjectsKey === cacheKey) {
     renderSubjects(cache.subjects);
     return;
@@ -205,7 +215,7 @@ function renderHome() {
   loadStudentHistory();
   loadSubjects();
   const chips = $('topic-chips');
-  if (chips) chips.innerHTML = '<span style="color:var(--muted); font-size:0.9rem;">يرجى اختيار المادة أولاً لتظهر المواضيع</span>';
+  if (chips) chips.innerHTML = '<span style="color:var(--muted); font-size:0.9rem;">يرجى اختيار السمستر والمادة أولاً لتظهر المواضيع</span>';
   renderResume();
 }
 
@@ -260,6 +270,17 @@ async function startSession(mode, topic) {
   btn.disabled = true;
 
   try {
+    const semEl = $('semester-select');
+    const selectedSemester = semEl ? semEl.value : '';
+    const semErr = $('semester-error');
+    if (!selectedSemester) {
+      if (semErr) semErr.hidden = false;
+      const subjErr = $('subject-error'); if (subjErr) subjErr.hidden = true;
+      if (semEl) semEl.focus();
+      return;
+    }
+    if (semErr) semErr.hidden = true;
+
     const selectedSubjectId = $('subject-select').value;
     if (!selectedSubjectId) { $('subject-error').hidden = false; $('subject-select').focus(); return; }
     $('subject-error').hidden = true;
@@ -529,9 +550,9 @@ function bindEvents() {
   const handleSemesterOrDeptChange = () => {
     selectedTopic = 'all';
     const chips = $('topic-chips');
-    if (chips) chips.innerHTML = '<span style="color:var(--muted); font-size:0.9rem;">يرجى اختيار المادة أولاً لتظهر المواضيع</span>';
-    const subjErr = $('subject-error');
-    if (subjErr) subjErr.hidden = true;
+    if (chips) chips.innerHTML = '<span style="color:var(--muted); font-size:0.9rem;">يرجى اختيار السمستر والمادة أولاً لتظهر المواضيع</span>';
+    const subjErr = $('subject-error'); if (subjErr) subjErr.hidden = true;
+    const semErr = $('semester-error'); if (semErr) semErr.hidden = true;
     loadSubjects();
   };
 
